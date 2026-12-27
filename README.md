@@ -1,3 +1,11 @@
+This is rlog.
+
+Building on [past work](https://github.com/relational-os/rlog) with [Relational](https://relational.org), CJ's [burrito.place](https://github.com/cjpais?tab=repositories&q=burrito), recent work on [Parachute](https://parachute.computer) with [Aaron Gabriel](https://unforced.dev) & co, Throughline by August Linn, and more. Most of this is not my own original designs and ideas, but rather the remixed amalgamation of them which work well for my brain.
+
+95% vibe coded, explore and reference with care. This is a cleaned up snapshot of my private, still messier repo. I will periodically update it; just don't want to worry about rogue files hitting Github at 3am. 
+
+---
+
 # rlog
 
 A personal, offline-first capture log. A phone records voice notes, photos, typed notes and a GPS trail; everything syncs to one self-hosted server (the "hub"), and a Mac app, a web inbox and a chat agent read from it.
