@@ -1,0 +1,28 @@
+{
+  "name": "rlog-pi",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "chat": "node --env-file-if-exists=.env src/cli.ts",
+    "check": "tsc",
+    "server": "node --env-file-if-exists=.env src/server.ts",
+    "test": "node --test test/*.test.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@earendil-works/chord": "1.6.0",
+    "@earendil-works/pi-ai": "1.6.0",
+    "@earendil-works/pi-durable": "1.6.0",
+    "@earendil-works/pi-schema": "1.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

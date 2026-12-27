@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>rlog pages</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 13px/1.4 system-ui, sans-serif; width: 320px; margin: 0; padding: 14px; }
+  h1 { font-size: 13px; margin: 0 0 10px; }
+  section { margin-bottom: 14px; }
+  #site b { display: block; overflow-wrap: anywhere; }
+  .dim { opacity: .65; }
+  .bad { color: #c2410c; opacity: 1; }
+  button { font: inherit; margin-top: 6px; }
+  label { display: block; }
+  textarea { font: 12px/1.4 ui-monospace, monospace; width: 100%; box-sizing: border-box; height: 72px; margin-top: 4px; resize: vertical; }
+  label.check { display: flex; gap: 6px; align-items: center; }
+</style>
+<h1>rlog pages</h1>
+<section id="site" hidden>
+  <b id="host"></b>
+  <span id="verdict" class="dim"></span>
+  <div><button id="forget">Never read this site</button></div>
+</section>
+<section>
+  <label class="check"><input type="checkbox" id="paused"> Pause reading pages</label>
+  <div id="status" class="dim"></div>
+</section>
+<section>
+  <label>Never read (a site a line; <code>site.com/path</code> for part of one)
+    <textarea id="never" spellcheck="false"></textarea>
+  </label>
+</section>
+<section>
+  <label>Read anyway, though a built-in rule says not to
+    <textarea id="always" spellcheck="false"></textarea>
+  </label>
+</section>
+<script type="module" src="panel.js"></script>

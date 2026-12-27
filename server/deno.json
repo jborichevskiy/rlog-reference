@@ -1,0 +1,9 @@
+{
+  "tasks": {
+    "dev": "deno run --watch --allow-net --allow-env --allow-read --allow-write --allow-run dev.ts",
+    "check": "deno check dev.ts post.ts sync.test.ts blog.test.ts publish.test.ts",
+    "post": "deno run --env-file=.env --allow-net --allow-env --allow-read --allow-write post.ts",
+    "smoke": "bash smoke.sh",
+    "test": "deno test --allow-read --allow-write --allow-env --allow-net=jsr.io sync.test.ts blog.test.ts publish.test.ts"
+  }
+}

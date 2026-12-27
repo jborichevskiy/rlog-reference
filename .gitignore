@@ -1,0 +1,40 @@
+# --- everywhere ---
+.DS_Store
+node_modules/
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# --- server (Deno: the hub) ---
+server/.data/
+
+# --- collector (the browser extension's hub address and token) ---
+collector/extension/config.json
+
+# --- agent (Node, rlog-pi) ---
+agent/data/
+agent/workspace/
+agent/logs/
+
+# --- ios ---
+ios/build/
+ios/build-sim/
+ios/build-mac/
+ios/*.xcodeproj/
+ios/DerivedData/
+ios/symbols/
+ios/crashes/
+*.xcuserstate
+xcuserdata/
+ios/Config/Local.xcconfig
+
+# --- android (the lite app, on the android-lite branch) ---
+android/build/
+
+# --- demo videos ---
+demo/
+
+# Working notes, kept out of the repo
+PLAN.md
+TODOS.md

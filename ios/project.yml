@@ -1,0 +1,308 @@
+# XcodeGen spec. Generate with `xcodegen` (or ./run.sh). Never hand-edit the .xcodeproj.
+name: rlog
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+
+packages:
+  GRDB:
+    url: https://github.com/groue/GRDB.swift
+    exactVersion: 7.11.1
+
+targets:
+  rlog:
+    type: application
+    platform: iOS
+    sources:
+      - path: rlog
+      - path: Kit
+      - path: Shared
+    dependencies:
+      - package: GRDB
+      - target: rlogShare
+      - target: rlogWidgets
+    scheme:
+      testTargets: [rlogTests]
+    entitlements:
+      path: rlog/rlog.entitlements
+      properties:
+        # Shared folder the share extension drops captures into (Shared/ShareInbox.swift).
+        com.apple.security.application-groups: [group.com.example.rlog]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.rlog
+        PRODUCT_NAME: rlog
+        # A dSYM for every build: run.sh files it under symbols/ so crashes.sh can put
+        # names on a crash report from a build that has since been replaced.
+        DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_VERSION: "6.0"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_APPROACHABLE_CONCURRENCY: YES
+        ENABLE_PREVIEWS: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: rlog/Info.plist
+      properties:
+        CFBundleDisplayName: rlog
+        UILaunchScreen: {}
+        UIAppFonts: [JetBrainsMono.ttf]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIBackgroundModes: [audio, location]
+        # rlog://… links, which the Home Screen widgets open the app with (Shared/WidgetData.swift).
+        CFBundleURLTypes:
+          - CFBundleURLName: com.example.rlog
+            CFBundleURLSchemes: [rlog]
+        # Long-press the app icon. iOS shows four at most. Handled in Intents/QuickActions.swift.
+        UIApplicationShortcutItems:
+          - UIApplicationShortcutItemType: com.example.rlog.record
+            UIApplicationShortcutItemTitle: Record
+            UIApplicationShortcutItemIconSymbolName: mic.fill
+          - UIApplicationShortcutItemType: com.example.rlog.snap
+            UIApplicationShortcutItemTitle: Snap
+            UIApplicationShortcutItemIconSymbolName: camera.fill
+          - UIApplicationShortcutItemType: com.example.rlog.type
+            UIApplicationShortcutItemTitle: Type
+            UIApplicationShortcutItemIconSymbolName: text.alignleft
+          - UIApplicationShortcutItemType: com.example.rlog.search
+            UIApplicationShortcutItemTitle: Search
+            UIApplicationShortcutItemIconSymbolName: magnifyingglass
+        NSMicrophoneUsageDescription: rlog records voice notes.
+        NSCameraUsageDescription: rlog attaches photos to notes.
+        NSPhotoLibraryAddUsageDescription: rlog saves the photos you take to your camera roll.
+        NSPhotoLibraryUsageDescription: rlog can bring new photos from your library into your log. Choose Full Access for that.
+        NSLocationWhenInUseUsageDescription: rlog tags each note with where you were.
+        NSLocationAlwaysAndWhenInUseUsageDescription: rlog keeps a breadcrumb trail of where you've been.
+        # Personal server may be a plain-http Tailscale hostname later.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        # Defaults for Settings, filled from the gitignored Config/Local.xcconfig.
+        RlogDefaultServerURL: $(RLOG_SERVER_URL)
+        RlogDefaultToken: $(RLOG_TOKEN)
+        RlogDefaultAgentURL: $(RLOG_AGENT_URL)
+        RlogDefaultAgentToken: $(RLOG_AGENT_TOKEN)
+
+  # Playground: a full-screen web page that the builder agent on the Mac mini rewrites when asked
+  # (agent/src/play.ts serves it). On its own, with none of Kit: see playground/.
+  playground:
+    type: application
+    platform: iOS
+    sources:
+      - path: playground
+        excludes: ["*.md"]
+    scheme: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.playground
+        PRODUCT_NAME: playground
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_VERSION: "6.0"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_APPROACHABLE_CONCURRENCY: YES
+    info:
+      path: playground/Info.plist
+      properties:
+        CFBundleDisplayName: playground
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # Asked for at first launch, all at once (playground/Permissions.swift).
+        NSLocationWhenInUseUsageDescription: The playground shows where you are in the apps you build.
+        NSCameraUsageDescription: The playground's apps can use the camera.
+        NSMicrophoneUsageDescription: The playground's apps can use the microphone.
+        NSMotionUsageDescription: The playground's apps can read motion and steps.
+        NSPhotoLibraryUsageDescription: The playground's apps can show your photos.
+        NSContactsUsageDescription: The playground's apps can read your contacts.
+        NSCalendarsFullAccessUsageDescription: The playground's apps can read your calendar.
+        NSRemindersFullAccessUsageDescription: The playground's apps can read your reminders.
+        NSSpeechRecognitionUsageDescription: The playground's apps can turn speech into text.
+        # Plain http to a local server in the simulator; https through Tailscale on the phone.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        # Filled from the gitignored Config/Local.xcconfig.
+        PlaySiteURL: $(RLOG_PLAY_URL)
+        PlaySiteToken: $(RLOG_PLAY_TOKEN)
+        PlayAgentURL: $(RLOG_AGENT_URL)
+        PlayAgentToken: $(RLOG_AGENT_TOKEN)
+
+  # Layout/unit tests, hosted in the app. Run with ./test.sh.
+  rlogTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [rlogTests]
+    dependencies:
+      - target: rlog
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.rlog.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "6.0"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_APPROACHABLE_CONCURRENCY: YES
+
+  # The Mac app: the same captures, synced through the hub. Shares Kit/ with the phone.
+  rlogMac:
+    type: application
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: rlogMac
+      - path: Kit
+    dependencies:
+      - package: GRDB
+    scheme:
+      testTargets: [rlogMacTests]
+    entitlements:
+      path: rlogMac/rlogMac.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.files.user-selected.read-only: true
+        com.apple.security.personal-information.location: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.rlog.mac
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Module `rlog`, like the phone's, so the shared tests import it the same way.
+        PRODUCT_NAME: rlog
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_HARDENED_RUNTIME: YES
+        SWIFT_VERSION: "6.0"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_APPROACHABLE_CONCURRENCY: YES
+        ENABLE_PREVIEWS: YES
+    info:
+      path: rlogMac/Info.plist
+      properties:
+        CFBundleDisplayName: rlog
+        LSApplicationCategoryType: public.app-category.productivity
+        # JetBrainsMono.ttf sits at the top of Resources.
+        ATSApplicationFontsPath: "."
+        NSLocationUsageDescription: rlog tags each note with where you were.
+        NSLocationWhenInUseUsageDescription: rlog tags each note with where you were.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        RlogDefaultServerURL: $(RLOG_SERVER_URL)
+        RlogDefaultToken: $(RLOG_TOKEN)
+        RlogDefaultAgentURL: $(RLOG_AGENT_URL)
+        RlogDefaultAgentToken: $(RLOG_AGENT_TOKEN)
+
+  # The shared tests, run on the Mac. Layout tests are phone-sized, so they stay on iOS.
+  rlogMacTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "26.0"
+    sources:
+      - rlogTests/AgentTests.swift
+      - rlogTests/SearchTests.swift
+      - rlogTests/SyncTests.swift
+      - rlogMacTests
+    dependencies:
+      - target: rlogMac
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.rlog.mac.tests
+        GENERATE_INFOPLIST_FILE: YES
+        # The app's product is rlog.app, not rlogMac.app.
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/rlog.app/Contents/MacOS/rlog
+        BUNDLE_LOADER: $(TEST_HOST)
+        SWIFT_VERSION: "6.0"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_APPROACHABLE_CONCURRENCY: YES
+
+  # Share sheet → rlog. Writes into the App Group inbox; the app imports (Store/ShareImporter.swift).
+  rlogShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: rlogShare
+      - path: Shared
+      - path: Kit/Design/Theme.swift
+      - path: Kit/Design/Buttons.swift
+      - path: Kit/Design/PixelIcon.swift
+      - path: Kit/Design/Fonts/JetBrainsMono.ttf
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.rlog.share
+        PRODUCT_NAME: rlogShare
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_VERSION: "6.0"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_APPROACHABLE_CONCURRENCY: YES
+    entitlements:
+      path: rlogShare/rlogShare.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.example.rlog]
+    info:
+      path: rlogShare/Info.plist
+      properties:
+        CFBundleDisplayName: rlog
+        UIAppFonts: [JetBrainsMono.ttf]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            # Images (screenshots, photos), audio, plain text and web links. Not file URLs,
+            # so rlog doesn't show up for PDFs and other files it can't hold.
+            NSExtensionActivationRule: >-
+              SUBQUERY(extensionItems, $item, SUBQUERY($item.attachments, $att,
+              ANY $att.registeredTypeIdentifiers UTI-CONFORMS-TO "public.image"
+              || ANY $att.registeredTypeIdentifiers UTI-CONFORMS-TO "public.audio"
+              || ANY $att.registeredTypeIdentifiers UTI-CONFORMS-TO "public.plain-text"
+              || ANY $att.registeredTypeIdentifiers UTI-EQUALS "public.url"
+              ).@count > 0).@count > 0
+
+  # Home Screen widgets: recent notes (large) and the capture bar (medium). They read what
+  # the app leaves in the App Group (Shared/WidgetData.swift) and open the app with rlog:// links.
+  rlogWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: rlogWidgets
+      - path: Shared
+      - path: Kit/Design/Theme.swift
+      - path: Kit/Design/PixelIcon.swift
+      - path: Kit/Design/Fonts/JetBrainsMono.ttf
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.rlog.widgets
+        PRODUCT_NAME: rlogWidgets
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_VERSION: "6.0"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_APPROACHABLE_CONCURRENCY: YES
+    entitlements:
+      path: rlogWidgets/rlogWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.example.rlog]
+    info:
+      path: rlogWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: rlog
+        UIAppFonts: [JetBrainsMono.ttf]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension

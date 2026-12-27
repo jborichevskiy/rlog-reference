@@ -1,0 +1,10 @@
+// Committed defaults. Machine-specific values (signing team, server URL, token)
+// live in Local.xcconfig, which is gitignored. Generate it with scripts/gen-local-config.sh.
+RLOG_SERVER_URL =
+RLOG_TOKEN =
+RLOG_AGENT_URL =
+RLOG_AGENT_TOKEN =
+RLOG_PLAY_URL =
+RLOG_PLAY_TOKEN =
+
+#include? "Local.xcconfig"

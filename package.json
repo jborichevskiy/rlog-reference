@@ -1,0 +1,16 @@
+{
+  "name": "rlog",
+  "private": true,
+  "description": "rlog monorepo: ios app, the hub server (Mac mini), and the rlog-pi agent",
+  "scripts": {
+    "agent:install": "npm --prefix agent install",
+    "agent:server": "npm --prefix agent run server",
+    "agent:chat": "npm --prefix agent run chat",
+    "agent:check": "npm --prefix agent run check",
+    "server:dev": "cd server && deno task dev",
+    "server:check": "cd server && deno task check",
+    "server:smoke": "cd server && deno task smoke",
+    "ios:test": "cd ios && ./test.sh",
+    "check": "npm run agent:check && npm run server:check"
+  }
+}

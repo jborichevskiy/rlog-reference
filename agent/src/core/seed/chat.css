@@ -1,0 +1,35 @@
+/* The conversation with the builder. It sits in a sheet over the page.
+   Two views, one at a time: CHAT (the turns and the box) and HISTORY (the site's revisions). */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { padding: 0; }
+#chat { display: flex; flex-direction: column; height: 100dvh; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+header { display: flex; align-items: stretch; padding: 14px 10px 0; }
+.grow { flex: 1; }
+.tab { min-height: 44px; padding: 0 10px; font-size: 11px; letter-spacing: 1px; color: var(--muted); }
+.tab.on { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--ink); }
+#problem { padding: 6px 20px; font-size: 12px; color: var(--pink); }
+main { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 12px 20px 8px; }
+.turn { margin-bottom: 20px; }
+.turn .q { font-size: 14px; font-weight: 600; }
+.turn .status { font-size: 11px; color: var(--muted); margin-top: 6px; }
+.turn .status.live { color: var(--pink); }
+.turn .a { font-size: 13px; line-height: 1.5; margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.empty { font-size: 13px; color: var(--muted); }
+.rev { display: block; width: 100%; text-align: left; padding: 12px 0; border-bottom: 1px solid var(--surface); }
+.rev .m { font-size: 13px; }
+.rev .t { font-size: 10px; letter-spacing: 0.6px; color: var(--muted); margin-top: 4px; }
+.rev.now .t { color: var(--teal); }
+#notes { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; padding: 0 20px; color: var(--muted); }
+#notes > * { font-size: 10px; letter-spacing: 0.8px; min-height: 30px; display: inline-flex; align-items: center; }
+#notes .hot { color: var(--pink); }
+footer { display: flex; align-items: flex-end; gap: 8px; padding: 4px 14px calc(10px + env(safe-area-inset-bottom)); }
+#draft {
+  flex: 1; min-width: 0; resize: none; font: inherit; font-size: 16px; line-height: 1.35; color: inherit; max-height: 140px;
+  padding: 10px 12px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--ink) 8%, transparent); outline: none;
+}
+#go { flex: none; width: 42px; height: 42px; border-radius: 12px; background: var(--ink); color: var(--paper); display: grid; place-items: center; }
+#go svg { width: 22px; height: 22px; display: none; }
+#go.mic .g-mic, #go.send .g-send, #go.stop .g-stop { display: block; }
+#go.stop { background: var(--pink); }
+[hidden] { display: none !important; }

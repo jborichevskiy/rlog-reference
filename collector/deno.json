@@ -1,0 +1,8 @@
+{
+  "tasks": {
+    "history": "deno run --allow-read --allow-write --allow-env --allow-net --allow-sys=hostname history.ts",
+    "extension": "deno run --allow-read --allow-write=extension/config.json --allow-env --allow-sys=hostname extension/setup.ts",
+    "check": "deno check history.ts extension/setup.ts extension/blocklist.test.ts",
+    "test": "deno test extension/blocklist.test.ts"
+  }
+}
